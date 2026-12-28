@@ -99,7 +99,12 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     title: "Interno",
     items: [
-      { label: "Projetos", href: "/projetos", icon: FolderKanban, permission: "project-checklists:read" },
+      {
+        label: "Projetos",
+        href: "/projetos",
+        icon: FolderKanban,
+        permission: "project-checklists:read",
+      },
       // Ferramenta pessoal do dono -- invisivel pra qualquer outro usuario.
       { label: "MilSocial", href: "/admin/milsocial", icon: Instagram, ownerOnly: true },
     ],

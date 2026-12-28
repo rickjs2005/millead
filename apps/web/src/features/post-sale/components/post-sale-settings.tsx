@@ -177,8 +177,8 @@ export function PostSaleSettings() {
           <CardTitle>Automação pós-fechamento</CardTitle>
           <CardDescription>
             Quando um contrato é assinado, o MilLead marca o lead como ganho, prepara os
-            recebimentos, cria o briefing e o projeto e abre as próximas tarefas — tudo
-            registrado na linha do tempo do contrato.
+            recebimentos, cria o briefing e o projeto e abre as próximas tarefas — tudo registrado
+            na linha do tempo do contrato.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
@@ -196,8 +196,7 @@ export function PostSaleSettings() {
               <div className="flex flex-col gap-1">
                 <p className="text-sm font-medium">Falta configurar</p>
                 <p className="text-xs text-muted-foreground">
-                  Estas etapas vão virar tarefa em vez de rodar sozinhas:{" "}
-                  {data.missing.join(", ")}.
+                  Estas etapas vão virar tarefa em vez de rodar sozinhas: {data.missing.join(", ")}.
                 </p>
               </div>
             </div>
@@ -248,8 +247,8 @@ export function PostSaleSettings() {
         <CardHeader>
           <CardTitle>Recebimentos</CardTitle>
           <CardDescription>
-            A entrada sai do percentual do próprio contrato. Os prazos e o número de parcelas
-            são decisão sua — em branco, a automação abre a tarefa &ldquo;Definir plano de
+            A entrada sai do percentual do próprio contrato. Os prazos e o número de parcelas são
+            decisão sua — em branco, a automação abre a tarefa &ldquo;Definir plano de
             recebimento&rdquo; em vez de arbitrar valores.
           </CardDescription>
         </CardHeader>
@@ -315,8 +314,8 @@ export function PostSaleSettings() {
         <CardHeader>
           <CardTitle>Briefing e projeto</CardTitle>
           <CardDescription>
-            O briefing nasce com link público pronto, mas nada é enviado ao cliente
-            automaticamente — quem envia é você.
+            O briefing nasce com link público pronto, mas nada é enviado ao cliente automaticamente
+            — quem envia é você.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">

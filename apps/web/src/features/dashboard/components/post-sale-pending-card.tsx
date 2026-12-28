@@ -98,9 +98,7 @@ export function PostSalePendingCard() {
             className="border-none py-8"
           />
         ) : (
-          items.map((item) => (
-            <PendingRow key={item.executionId} item={item} canWrite={canWrite} />
-          ))
+          items.map((item) => <PendingRow key={item.executionId} item={item} canWrite={canWrite} />)
         )}
       </CardContent>
     </Card>

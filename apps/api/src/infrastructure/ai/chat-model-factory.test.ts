@@ -19,7 +19,9 @@ describe("buildChatModel", () => {
   });
 
   it("só a chave da Anthropic → claude", () => {
-    expect(buildChatModel({ ...base, ANTHROPIC_API_KEY: "a" })?.label).toBe("anthropic:claude-opus-5");
+    expect(buildChatModel({ ...base, ANTHROPIC_API_KEY: "a" })?.label).toBe(
+      "anthropic:claude-opus-5",
+    );
   });
 
   it("as duas chaves: a NVIDIA (gratuita) ganha o desempate", () => {
@@ -30,17 +32,21 @@ describe("buildChatModel", () => {
 
   it("AI_PROVIDER explícito manda, mesmo com as duas chaves", () => {
     expect(
-      buildChatModel({ ...base, AI_PROVIDER: "anthropic", NVIDIA_API_KEY: "n", ANTHROPIC_API_KEY: "a" })
-        ?.label,
+      buildChatModel({
+        ...base,
+        AI_PROVIDER: "anthropic",
+        NVIDIA_API_KEY: "n",
+        ANTHROPIC_API_KEY: "a",
+      })?.label,
     ).toMatch(/^anthropic:/);
   });
 
   it("AI_PROVIDER sem a chave correspondente derruba o boot com mensagem clara", () => {
-    expect(() => buildChatModel({ ...base, AI_PROVIDER: "nvidia", ANTHROPIC_API_KEY: "a" })).toThrow(
-      /NVIDIA_API_KEY/,
-    );
-    expect(() => buildChatModel({ ...base, AI_PROVIDER: "anthropic", NVIDIA_API_KEY: "n" })).toThrow(
-      /ANTHROPIC_API_KEY/,
-    );
+    expect(() =>
+      buildChatModel({ ...base, AI_PROVIDER: "nvidia", ANTHROPIC_API_KEY: "a" }),
+    ).toThrow(/NVIDIA_API_KEY/);
+    expect(() =>
+      buildChatModel({ ...base, AI_PROVIDER: "anthropic", NVIDIA_API_KEY: "n" }),
+    ).toThrow(/ANTHROPIC_API_KEY/);
   });
 });

@@ -46,7 +46,9 @@ export default function ProjectChecklistsPage() {
                   <Badge variant="secondary">{TYPE_LABELS[project.type]}</Badge>
                 </div>
                 <Progress value={project.progressPercent} />
-                <p className="text-xs text-muted-foreground">{project.progressPercent}% concluído</p>
+                <p className="text-xs text-muted-foreground">
+                  {project.progressPercent}% concluído
+                </p>
               </Card>
             </Link>
           ))}

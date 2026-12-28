@@ -31,13 +31,10 @@ export const postSaleService = {
   /** `execution` vem null quando o contrato nunca disparou a automação -- é
    *  200 com corpo vazio, não 404. */
   getExecution: (contractId: string) =>
-    api.get<{ execution: AutomationExecution | null }>(
-      `/api/v1/contracts/${contractId}/post-sale`,
-    ),
+    api.get<{ execution: AutomationExecution | null }>(`/api/v1/contracts/${contractId}/post-sale`),
 
   /** Automações paradas da organização (painel). */
-  listPending: () =>
-    api.get<{ items: PendingAutomation[] }>("/api/v1/contracts/post-sale/pending"),
+  listPending: () => api.get<{ items: PendingAutomation[] }>("/api/v1/contracts/post-sale/pending"),
 
   reprocess: (contractId: string) =>
     api.post<{ execution: AutomationExecution }>(

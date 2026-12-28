@@ -143,11 +143,7 @@ export class PersonalVaultService implements VaultLocker, VaultReauthenticator {
    * nova nem estende a atual**. Confirmar a senha pra exportar não é motivo
    * pra ganhar mais 15 minutos de Cofre aberto.
    */
-  async confirmPassword(
-    context: ReauthContext,
-    password: string,
-    action: string,
-  ): Promise<string> {
+  async confirmPassword(context: ReauthContext, password: string, action: string): Promise<string> {
     const ctx: AuditContext = {
       organizationId: null,
       userId: context.userId,

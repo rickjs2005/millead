@@ -74,7 +74,9 @@ describe("OpenAiCompatibleChatModel", () => {
     expect(JSON.parse(result.text)).toEqual({ score: 72 });
     expect(result.stopReason).toBe("end");
 
-    const body = JSON.parse((fetchImpl.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
+    const body = JSON.parse(
+      (fetchImpl.mock.calls[0] as unknown as [string, RequestInit])[1].body as string,
+    );
     expect(body.tools[0].function.name).toBe("avaliar_lead");
     expect(body.tool_choice).toEqual({ type: "function", function: { name: "avaliar_lead" } });
     expect(body.messages[0].content).toContain("avaliar_lead");
@@ -83,7 +85,15 @@ describe("OpenAiCompatibleChatModel", () => {
   it("sem tool call, extrai o JSON do texto e ignora o bloco de raciocínio", async () => {
     const fetchImpl = vi.fn(async () =>
       sse([
-        { choices: [{ delta: { content: "<think>pensando...</think>Aqui vai:\n```json\n{\"score\": 40}\n```" } }] },
+        {
+          choices: [
+            {
+              delta: {
+                content: '<think>pensando...</think>Aqui vai:\n```json\n{"score": 40}\n```',
+              },
+            },
+          ],
+        },
         { choices: [{ delta: {}, finish_reason: "stop" }] },
       ]),
     );
@@ -102,7 +112,9 @@ describe("OpenAiCompatibleChatModel", () => {
       async () =>
         new Response(
           JSON.stringify({
-            choices: [{ message: { content: "<think>x</think>texto final" }, finish_reason: "length" }],
+            choices: [
+              { message: { content: "<think>x</think>texto final" }, finish_reason: "length" },
+            ],
           }),
           { status: 200, headers: { "content-type": "application/json" } },
         ),
@@ -150,7 +162,7 @@ describe("helpers", () => {
   });
   it("extractJson pega o primeiro objeto, com ou sem cerca", () => {
     expect(extractJson('claro: {"a":1} fim')).toBe('{"a":1}');
-    expect(extractJson("```json\n{\"a\":{\"b\":2}}\n```")).toBe('{"a":{"b":2}}');
+    expect(extractJson('```json\n{"a":{"b":2}}\n```')).toBe('{"a":{"b":2}}');
     expect(extractJson("nada aqui")).toBeNull();
   });
 });

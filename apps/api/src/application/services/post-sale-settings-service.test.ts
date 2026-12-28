@@ -37,9 +37,7 @@ function makeService(options: Options = {}) {
   } as unknown as PipelineRepository;
   const templates = {
     findByKey: vi.fn(async () =>
-      options.template === undefined
-        ? { id: "tpl-1", kind: "INSTITUCIONAL" }
-        : options.template,
+      options.template === undefined ? { id: "tpl-1", kind: "INSTITUCIONAL" } : options.template,
     ),
   } as unknown as BriefingTemplateRepository;
   const memberships = {
@@ -79,9 +77,9 @@ describe("PostSaleSettingsService.update — validacao de tenant", () => {
   it("estagio de outra organizacao e recusado como nao encontrado", async () => {
     const { service } = makeService({ stage: null });
 
-    await expect(service.update(ORG, { wonStageId: "stage-de-outro-tenant" })).rejects.toBeInstanceOf(
-      NotFoundError,
-    );
+    await expect(
+      service.update(ORG, { wonStageId: "stage-de-outro-tenant" }),
+    ).rejects.toBeInstanceOf(NotFoundError);
   });
 
   it("estagio que nao e de ganho e recusado com mensagem acionavel", async () => {
@@ -95,9 +93,9 @@ describe("PostSaleSettingsService.update — validacao de tenant", () => {
   it("template inexistente e recusado", async () => {
     const { service } = makeService({ template: null });
 
-    await expect(
-      service.update(ORG, { briefingTemplateKey: "nao-existe" }),
-    ).rejects.toBeInstanceOf(NotFoundError);
+    await expect(service.update(ORG, { briefingTemplateKey: "nao-existe" })).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
   });
 
   it("template CUSTOM nao pode ser padrao (vale pra um envio so)", async () => {
@@ -111,9 +109,9 @@ describe("PostSaleSettingsService.update — validacao de tenant", () => {
   it("responsavel que nao e membro ativo da organizacao e recusado", async () => {
     const { service } = makeService({ isMember: false });
 
-    await expect(service.update(ORG, { defaultOwnerId: "user-de-outro-tenant" })).rejects.toBeInstanceOf(
-      NotFoundError,
-    );
+    await expect(
+      service.update(ORG, { defaultOwnerId: "user-de-outro-tenant" }),
+    ).rejects.toBeInstanceOf(NotFoundError);
   });
 
   it("configuracao valida e persistida e devolve o que ainda falta", async () => {

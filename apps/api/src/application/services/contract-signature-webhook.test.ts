@@ -72,10 +72,16 @@ function makeService(options: Options = {}) {
     nome: "MOCK",
     verificarAssinatura: vi.fn(() => true),
     interpretarWebhook: vi.fn(() => ({ evento: "ASSINADO", docId: DOC_ID, raw: {} })),
-    confirmarAssinado: vi.fn(async () => ({ assinado: true, assinadoEm: null, pdfAssinadoUrl: null })),
+    confirmarAssinado: vi.fn(async () => ({
+      assinado: true,
+      assinadoEm: null,
+      pdfAssinadoUrl: null,
+    })),
   } as unknown as ContractSignatureGateway;
 
-  const notifier = { contratoAssinado: vi.fn(async () => undefined) } as unknown as ContractNotifier;
+  const notifier = {
+    contratoAssinado: vi.fn(async () => undefined),
+  } as unknown as ContractNotifier;
 
   const service = new ContractService(
     contracts,

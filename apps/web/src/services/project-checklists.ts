@@ -30,5 +30,8 @@ export const projectChecklistsService = {
   delete: (id: string) => api.delete<void>(`/api/v1/project-checklists/${id}`),
 
   updatePhaseStatus: (id: string, phaseNumber: number, payload: UpdatePhaseStatusPayload) =>
-    api.patch<ProjectChecklistPhase>(`/api/v1/project-checklists/${id}/phases/${phaseNumber}`, payload),
+    api.patch<ProjectChecklistPhase>(
+      `/api/v1/project-checklists/${id}/phases/${phaseNumber}`,
+      payload,
+    ),
 };

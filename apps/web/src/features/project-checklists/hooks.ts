@@ -26,13 +26,13 @@ export function useProjectChecklist(id: string | undefined) {
 export function useCreateProjectChecklist() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (payload: CreateProjectChecklistPayload) => projectChecklistsService.create(payload),
+    mutationFn: (payload: CreateProjectChecklistPayload) =>
+      projectChecklistsService.create(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["project-checklists", "list"] });
       toast.success("Projeto criado.");
     },
-    onError: (err) =>
-      toast.error(err instanceof ApiError ? err.message : "Erro ao criar projeto."),
+    onError: (err) => toast.error(err instanceof ApiError ? err.message : "Erro ao criar projeto."),
   });
 }
 
