@@ -26,10 +26,7 @@ export interface UpdatePhaseStatusInput {
 
 export interface ProjectChecklistRepository {
   /** `phaseNames` já vem na ordem 1..N -- a implementação semeia phaseNumber = index + 1. */
-  create(
-    input: CreateProjectChecklistInput,
-    phaseNames: string[],
-  ): Promise<ProjectChecklistDetail>;
+  create(input: CreateProjectChecklistInput, phaseNames: string[]): Promise<ProjectChecklistDetail>;
   findByIdForOrg(id: string, organizationId: string): Promise<ProjectChecklistDetail | null>;
   /** Projeto já criado a partir deste contrato (o `@@unique(contractId)` do
    *  banco garante que é no máximo um). */

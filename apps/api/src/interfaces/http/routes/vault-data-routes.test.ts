@@ -203,7 +203,12 @@ function buildApp(requireVault: RequestHandler) {
   app.use(express.json());
   app.use(
     "/api/v1/vault",
-    createVaultDataRoutes(controller, stubBackupController(called), fakeAuthenticate(), requireVault),
+    createVaultDataRoutes(
+      controller,
+      stubBackupController(called),
+      fakeAuthenticate(),
+      requireVault,
+    ),
   );
   app.use(errorHandler);
   return { app, called };

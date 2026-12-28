@@ -62,12 +62,8 @@ function StepRow({ step }: { step: AutomationStep }) {
             {AUTOMATION_STEP_STATUS_LABELS[step.status]}
           </span>
         </div>
-        {step.detail && (
-          <p className="break-words text-xs text-muted-foreground">{step.detail}</p>
-        )}
-        {step.error && (
-          <p className="break-words text-xs text-destructive">{step.error}</p>
-        )}
+        {step.detail && <p className="break-words text-xs text-muted-foreground">{step.detail}</p>}
+        {step.error && <p className="break-words text-xs text-destructive">{step.error}</p>}
       </div>
     </li>
   );
@@ -173,7 +169,10 @@ export function PostSaleCard({ contractId, contractStatus, canWrite }: PostSaleC
                         <span className="max-w-[16rem] truncate text-muted-foreground">
                           {artifact.label ?? artifact.refId}
                         </span>
-                        <ExternalLink className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
+                        <ExternalLink
+                          className="h-3 w-3 shrink-0 text-muted-foreground"
+                          aria-hidden
+                        />
                       </Link>
                     </li>
                   ))}

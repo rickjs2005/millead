@@ -165,9 +165,7 @@ export class PostSaleOnboardingService {
     const contract = await this.deps.contracts.findByIdForOrg(contractId, organizationId);
     if (!contract) throw new NotFoundError("Contrato não encontrado.");
     if (contract.status !== "ASSINADO") {
-      throw new ValidationError(
-        "A automação pós-fechamento só roda para contratos assinados.",
-      );
+      throw new ValidationError("A automação pós-fechamento só roda para contratos assinados.");
     }
 
     const execution = await this.ensureExecution(contract, "MANUAL", userId);
@@ -254,10 +252,7 @@ export class PostSaleOnboardingService {
     const execution = await this.deps.automation.findExecutionById(organizationId, executionId);
     if (!execution) throw new NotFoundError("Execução de automação não encontrada.");
 
-    const contract = await this.deps.contracts.findByIdForOrg(
-      execution.contractId,
-      organizationId,
-    );
+    const contract = await this.deps.contracts.findByIdForOrg(execution.contractId, organizationId);
     if (!contract || contract.status !== "ASSINADO") {
       await this.deps.automation.finishExecution(
         executionId,
@@ -543,16 +538,12 @@ export class PostSaleOnboardingService {
       return NEEDS("Nenhum template padrão de briefing configurado.");
     }
 
-    const briefing = await this.deps.briefingService.create(
-      organizationId,
-      ctx.ownerId ?? null,
-      {
-        templateKey: settings.briefingTemplateKey,
-        leadId: contract.leadId,
-        companyId: contract.companyId,
-        contractId: contract.id,
-      },
-    );
+    const briefing = await this.deps.briefingService.create(organizationId, ctx.ownerId ?? null, {
+      templateKey: settings.briefingTemplateKey,
+      leadId: contract.leadId,
+      companyId: contract.companyId,
+      contractId: contract.id,
+    });
 
     await this.recordArtifact(
       ctx,

@@ -74,7 +74,10 @@ export default function ProjectChecklistDetailPage() {
         {data.phases.map((phase) => {
           const items = getPhaseChecklistItems(data.type, phase.phaseNumber);
           return (
-            <div key={phase.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
+            <div
+              key={phase.id}
+              className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between"
+            >
               <div className="flex-1">
                 <p className="text-sm font-medium">
                   Fase {String(phase.phaseNumber).padStart(2, "0")} — {phase.phaseName}

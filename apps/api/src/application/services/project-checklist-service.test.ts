@@ -44,7 +44,10 @@ function fakeCompanyRepo(overrides: Partial<CompanyRepository> = {}): CompanyRep
  *  (a automação pós-fechamento é quem passa esses ids). O default devolve
  *  null = "não é desta organização", que é o caso seguro. */
 function fakeLeadRepo(overrides: Partial<LeadRepository> = {}): LeadRepository {
-  return { findByIdForOrg: vi.fn().mockResolvedValue(null), ...overrides } as unknown as LeadRepository;
+  return {
+    findByIdForOrg: vi.fn().mockResolvedValue(null),
+    ...overrides,
+  } as unknown as LeadRepository;
 }
 
 function fakeContractRepo(overrides: Partial<ContractRepository> = {}): ContractRepository {
@@ -96,7 +99,11 @@ describe("ProjectChecklistService", () => {
     const service = makeService(repo, companies);
 
     await expect(
-      service.create(ORG, { name: "Site X", type: "INSTITUTIONAL", companyId: "company-de-outra-org" }),
+      service.create(ORG, {
+        name: "Site X",
+        type: "INSTITUTIONAL",
+        companyId: "company-de-outra-org",
+      }),
     ).rejects.toThrow(NotFoundError);
     expect(companies.findByIdForOrg).toHaveBeenCalledWith("company-de-outra-org", ORG);
     expect(repo.create).not.toHaveBeenCalled();

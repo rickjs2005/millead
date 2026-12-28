@@ -74,10 +74,7 @@ export class ProjectChecklistService {
     private readonly contracts: ContractRepository,
   ) {}
 
-  async create(
-    organizationId: string,
-    input: Omit<CreateProjectChecklistInput, "organizationId">,
-  ) {
+  async create(organizationId: string, input: Omit<CreateProjectChecklistInput, "organizationId">) {
     // companyId/leadId/contractId cruzam tenant se não validados: a FK só
     // garante que a linha existe, não que pertence à mesma organização de
     // quem está criando o checklist -- sem isso, qualquer chamador poderia

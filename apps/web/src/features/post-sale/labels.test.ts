@@ -45,13 +45,7 @@ describe("canReprocess", () => {
 
 describe("mapas de rotulo", () => {
   it("toda etapa da API tem rotulo (senao a tela mostraria vazio)", () => {
-    const keys: AutomationStepKey[] = [
-      "LEAD_WON",
-      "RECEIVABLES",
-      "BRIEFING",
-      "PROJECT",
-      "TASKS",
-    ];
+    const keys: AutomationStepKey[] = ["LEAD_WON", "RECEIVABLES", "BRIEFING", "PROJECT", "TASKS"];
     for (const key of keys) expect(AUTOMATION_STEP_LABELS[key]).toBeTruthy();
   });
 

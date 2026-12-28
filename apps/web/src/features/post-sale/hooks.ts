@@ -20,8 +20,7 @@ export function usePostSaleSettings() {
 export function useUpdatePostSaleSettings() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (payload: UpdatePostSaleSettingsPayload) =>
-      postSaleService.updateSettings(payload),
+    mutationFn: (payload: UpdatePostSaleSettingsPayload) => postSaleService.updateSettings(payload),
     onSuccess: (data) => {
       queryClient.setQueryData(queryKeys.settings.postSaleAutomation(), data);
       toast.success("Automação atualizada.");

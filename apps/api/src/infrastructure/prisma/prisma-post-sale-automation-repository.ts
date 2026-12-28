@@ -233,7 +233,9 @@ export class PrismaPostSaleAutomationRepository implements PostSaleAutomationRep
       // RUNNING também -- está em andamento, não parada.
       pendingSteps: sortSteps(
         row.steps
-          .filter((s) => s.status === "NEEDS_ACTION" || s.status === "FAILED" || s.status === "PENDING")
+          .filter(
+            (s) => s.status === "NEEDS_ACTION" || s.status === "FAILED" || s.status === "PENDING",
+          )
           .map(toStep),
       ).map((s) => ({ key: s.key, status: s.status, detail: s.detail })),
     }));
