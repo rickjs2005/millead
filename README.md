@@ -36,14 +36,12 @@ cp .env.example .env          # preencha DATABASE_URL e os segredos JWT
 pnpm install
 pnpm db:generate
 pnpm db:migrate:deploy         # aplica as migrations existentes no banco
-pnpm db:seed                    # cria org "MilWeb", papéis padrão e o usuário owner
+pnpm db:seed                    # cria organização de demonstração, papéis padrão e conta de teste
 pnpm dev                        # api em :4000, web em :3000
 ```
 
 Depois disso, `http://localhost:3000` redireciona pra tela de login (ou pro
-dashboard, se já houver sessão). Login de teste criado pelo seed:
-`rick@milweb.com.br` / senha em `SEED_OWNER_PASSWORD` (padrão
-`millead-dev-only` se a env var não for definida). Pra checar a conexão com
+dashboard, se já houver sessão). Em banco local e isolado, consulte a saída do seed para identificar a conta de teste e configure uma senha exclusiva em `SEED_OWNER_PASSWORD` antes da execução. Nunca reutilize credenciais de desenvolvimento em ambiente público. Pra checar a conexão com
 o banco: `GET http://localhost:4000/health/ready` responde
 `{"status":"ready","checks":{"database":true}}` (503 e `not-ready` se o
 `SELECT 1` falhar).
@@ -214,119 +212,15 @@ ou já atrasados — o prazo vem do contrato assinado.
 
 ## Cofre Financeiro (área pessoal do dono da conta)
 
-Área privada em `/cofre` para finanças pessoais, separada do financeiro da
-MilWeb. **Fases 1 a 5 de 10 concluídas, mais as telas**: segurança, núcleo
-financeiro, importação de extrato, classificação automática, assinaturas com
-alertas e a interface completa em `/cofre`. Dívidas e a ponte com o Centro de
-Custos entram nas fases seguintes.
+Módulo opcional de controle financeiro individual, separado das informações da organização. Inclui contas, cartões, movimentações, importação OFX/CSV, classificações, assinaturas, alertas e relatórios.
 
-Segurança:
+- A autorização depende da posse dos dados e de uma sessão elevada após reautenticação; uma função administrativa na organização não concede acesso ao cofre pessoal.
+- O módulo exige um segredo de sessão próprio (`VAULT_SESSION_SECRET`), diferente do JWT principal. Sem configuração válida o acesso permanece fechado.
+- Dados financeiros são minimizados, importações têm prévia e deduplicação; arquivos bancários não são persistidos.
+- Valores usam centavos inteiros, datas UTC e restrições no banco para preservar consistência.
+- Use dados fictícios em desenvolvimento e não envie extratos, documentos, credenciais ou detalhes de operações pessoais para issues ou logs públicos.
 
-- **Não usa RBAC, de propósito.** `ADMIN_PERMISSIONS` é `ALL_PERMISSIONS`
-  menos billing — uma permissão `vault:*` nova entraria sozinha no papel Admin
-  de toda organização. A autorização é **posse** (`PersonalVault.ownerUserId`,
-  unique) + **sessão elevada**. Cada usuário cria o seu Cofre; ninguém vê o de
-  ninguém.
-- **Reautenticação com a senha da conta**, sessão elevada própria de 15min de
-  inatividade, com segredo separado do access token (`VAULT_SESSION_SECRET`;
-  a API recusa subir em produção com os dois iguais).
-- **"Bloquear agora" revoga no servidor**, não só limpa o cookie. Logout e
-  troca de senha fecham o Cofre pelo mesmo caminho.
-- **Lockout escalonado persistido no banco** (5 tentativas → 1/5/15/60 min),
-  porque um contador em memória zeraria a cada cold start do Render free.
-- **404, nunca 403**: quem não é dono não descobre que o Cofre existe.
-- **Auditoria fora da trilha da organização** (`organizationId` null) e sem
-  nenhum valor financeiro.
-
-Núcleo financeiro (contas, cartões, categorias, fornecedores, movimentações,
-divisões e faturas):
-
-- **Contas e cartões guardam só os 4 últimos dígitos** — nunca número
-  completo, validade ou código de segurança.
-- **Rateio (pessoal / reembolsável / empresarial) vive só nas divisões.** A
-  movimentação não carrega booleano "é empresarial": dois lugares dizendo a
-  mesma coisa é como nasce contagem dupla. Os indicadores são derivados na
-  leitura.
-- **Pagamento de fatura não é despesa nova** — a compra no cartão já foi a
-  despesa. A saída nasce marcada como transferência e não entra na fatura que
-  quita.
-- **Transferência entre contas próprias são duas linhas ligadas**, fora dos
-  totais de receita e despesa.
-- **Dinheiro somado em centavos inteiros e datas sempre em UTC** — as duas
-  fontes clássicas de total que erra sem ninguém ver.
-- **Seis CHECKs no banco** (origem única, valor positivo, parcela coerente…) e
-  FKs `Restrict`: cadastro com histórico se desativa, não se apaga.
-- Filtros por competência **ou** caixa, nunca misturados sem rótulo.
-
-Importação de OFX/CSV:
-
-- **O arquivo primeiro, a conta depois.** Você solta o extrato e o sistema lê
-  banco, conta, período e o que cada linha é; só pergunta o que não conseguir
-  determinar sozinho. `CCACCTFROM` no OFX já diz que é cartão de crédito.
-- **Origem errada nunca é escolhida sozinha.** O casamento tem quatro níveis e
-  só o `exata` (4 dígitos batendo com uma única origem) seleciona sem
-  perguntar — extrato na conta errada mistura dinheiro de um jeito que a
-  deduplicação não pega e só aparece num saldo que não fecha.
-- **Pessoas e fornecedores são cadastrados sozinhos.** O extrato já escreve o
-  nome e o documento: **CPF é pessoa, CNPJ é empresa** — declaração do próprio
-  sistema bancário, não palpite sobre a cara do nome. Sem documento, nada é
-  criado. Um cadastro por nome, não por linha.
-- **O arquivo bancário não é guardado** — nem em disco, nem em storage, nem
-  entre a análise e a confirmação. Fica só o registro do lote: hash, nome
-  higienizado, período e contagens.
-- **A prévia não grava nada.** Você vê o que entraria, quem será cadastrado,
-  quantas linhas são duplicatas e quais foram recusadas, antes de confirmar.
-- **Desfazer apaga as duas pontas** (movimentações e lote) — e recusa se
-  alguma linha baixa dívida ou já virou despesa da MilWeb.
-- **CSV é detectado, não exigido**: separador, codificação e decimal por
-  evidência; a ordem da data só é decidida com um dia > 12 no arquivo, senão
-  assume `DD/MM` e marca a confiança como baixa.
-- **Parsers próprios**, sem dependência nova: OFX 1.x (SGML, tags que não
-  fecham) e 2.x (XML), e CSV com aspas, CRLF e BOM.
-- **Reimportar não duplica**: o unique de fingerprint com `skipDuplicates` faz
-  a importação ser idempotente no banco, não só na conferência.
-- **Erros de linha são códigos**, nunca o texto do extrato.
-- Modelos de mapeamento por banco/cartão, porque CSV de banco não tem padrão.
-
-Classificação automática (**sem IA, por decisão**):
-
-- Cascata de 5 níveis: identificador externo → sua regra → alias de fornecedor
-  → assinatura (fase 5) → recorrência determinística. O que sobra fica
-  pendente esperando revisão.
-- **Cada nível preenche só o que os anteriores deixaram vazio.** Uma regra que
-  diz só "100% empresarial" não bloqueia o alias de resolver a categoria.
-- **Recorrência não é voto de maioria**: descrição que já foi pra duas
-  categorias diferentes volta pra revisão em vez de escolher a mais comum.
-- **O automático nunca sobrescreve rateio que você fez à mão.**
-- "Corrigir só esta" ou "criar regra para as próximas" — criar regra não mexe
-  no passado.
-
-Assinaturas e alertas:
-
-- **`PushSender` ganhou `sendToUser`.** Antes só existia `sendToOrg`, que
-  mandaria "Claude renova amanhã — R$120" pro navegador de toda a equipe.
-- **Verificação a cada abertura do app é a garantia**; push é a segunda
-  camada. No free tier o worker dorme, então ele nunca pode ser a única via.
-- **Idempotente por chave** (`tipo:âncora:data`): recalcular todo dia não
-  multiplica o mesmo aviso.
-- **Uma cobrança nunca vira assinatura** — a partir de duas compatíveis vira
-  sugestão, nunca cadastro automático.
-- Oito alertas, com as folgas que evitam falso positivo: pausada não alerta,
-  cobrança faltando tem 3 dias de tolerância, duplicata é um aviso por par.
-
-Telas (14 rotas sob `/cofre`): visão geral, movimentações com revisão,
-importar, assinaturas, alertas, dívidas, MilWeb, contas, cartões, categorias,
-fornecedores, pessoas, regras e backup.
-
-- **A porta mora no layout**, não em cada página — tela nova nasce protegida, e
-  o conteúdo nem chega a ser montado com o Cofre fechado.
-- **Data em UTC** (`formatVaultDate`): o formatador genérico do app converteria
-  para o fuso local e mostraria todo lançamento um dia antes.
-- **Extrato em ISO-8859-1 é decodificado certo** — lido como UTF-8, o acento
-  quebrado entraria no fingerprint e duplicaria tudo na reimportação.
-
-Requer `VAULT_SESSION_SECRET` no `.env` — sem ela o módulo inteiro responde
-404 (fecha, não degrada).
+Consulte [a modelagem de dados](docs/DATABASE.md) para os detalhes técnicos.
 
 ## Gestão de equipe
 
